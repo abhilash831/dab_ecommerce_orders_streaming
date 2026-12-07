@@ -1,0 +1,41 @@
+
+bundle:
+  name: ecommerce_orders_streaming
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for the streaming pipeline
+    default: ecommerce_streaming
+
+  schema:
+    description: Schema for the streaming pipeline
+    default: streaming_lab
+
+  orders_input_path:
+    description: Landing path for incoming order JSON files
+    default: /Volumes/ecommerce_streaming/streaming_lab/orders_volume/orders_inbox
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-9e5d9c81-fd5b.cloud.databricks.com
+      profile: dbc-9e5d9c81-fd5b
+    variables:
+      catalog: ecommerce_streaming
+      schema: streaming_lab
+      orders_input_path: /Volumes/ecommerce_streaming/streaming_lab/orders_volume/orders_inbox
+
+  test:
+    mode: development
+    workspace:
+      host: https://dbc-7c523144-c262.cloud.databricks.com
+      profile: PROD
+    variables:
+      catalog: ecommerce_streaming_test
+      schema: streaming_lab
+      orders_input_path: /Volumes/ecommerce_streaming_test/streaming_lab/orders_volume/orders_inbox

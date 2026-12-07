@@ -1,0 +1,18 @@
+resources:
+  pipelines:
+    streaming_orders:
+      name: streaming_orders_sdp
+
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+
+      serverless: true
+      continuous: false
+      channel: PREVIEW
+
+      configuration:
+        orders.input_path: ${var.orders_input_path}
+
+      libraries:
+        - glob:
+            include: ../src/streaming_orders_pipeline/transformations/**
