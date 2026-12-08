@@ -1,5 +1,5 @@
 
-name: Databricks Project CI
+name: Databricks Project CI/CD
 
 on:
   pull_request:
@@ -12,32 +12,47 @@ on:
 
 jobs:
   validate:
+    name: Validate project
     runs-on: ubuntu-latest
 
     steps:
-      # Download our repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Get GitHub repository IDs
-        run: |
-          echo "Owner ID: ${{ github.repository_owner_id }}"
-          echo "Repository ID: ${{ github.repository_id }}"
-
-      # Install Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      # Check Python syntax
       - name: Check Python syntax
         run: python -m compileall src scripts
 
-      # Install Databricks CLI
       - name: Install Databricks CLI
         uses: databricks/setup-cli@main
 
-      # Verify CLI installation
       - name: Check Databricks CLI version
         run: databricks version
+
+  deploy:
+    name: Deploy to TEST
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: test
+
+    env:
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Validate Databricks bundle
+        run: databricks bundle validate -t test
+
+      - name: Deploy Databricks bundle
+        run: databricks bundle deploy -t test
