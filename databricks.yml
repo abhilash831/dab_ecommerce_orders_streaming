@@ -34,7 +34,6 @@ targets:
     mode: development
     workspace:
       host: https://dbc-7c523144-c262.cloud.databricks.com
-      profile: PROD
     variables:
       catalog: ecommerce_streaming_test
       schema: streaming_lab
