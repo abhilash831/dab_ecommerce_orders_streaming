@@ -13,6 +13,7 @@ from pyspark.sql import functions as F
 )
 @dp.expect_or_drop("valid_event_id", "event_id IS NOT NULL")
 @dp.expect_or_drop("valid_order_id", "order_id IS NOT NULL")
+@dp.expect_or_drop("valid_customer_id", "customer_id IS NOT NULL")
 @dp.expect_or_drop("positive_amount", "amount > 0")
 @dp.expect_or_drop("valid_status", "status IN ('PLACED', 'SHIPPED', 'DELIVERED', 'CANCELLED')")
 def silver_orders():
@@ -31,5 +32,6 @@ def silver_orders():
             F.to_timestamp("event_timestamp").alias("event_timestamp"),
             F.col("_source_file"),
             F.col("_ingested_at"),
+            F.current_timestamp().alias("_silver_processed_at"),
         )
     )
